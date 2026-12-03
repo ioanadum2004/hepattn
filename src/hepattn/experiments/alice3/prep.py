@@ -31,13 +31,14 @@ def preprocess(in_dir: str, out_dir: str, overwrite: bool):
     out_dir.mkdir(parents=True, exist_ok=True)
 
     # ---- Read the hits table (all events at once, it is one flat table) ----
-    hit_cols = ["event_nr", "volume_id", "true_x", "true_y", "true_z"] + [f"particles_{n}" for n in ID_PARTS]
+    hit_cols = ["event_nr", "measurement_id", "volume_id", "true_x", "true_y", "true_z"] + [f"particles_{n}" for n in ID_PARTS]
     h = uproot.open(in_dir / HITS_FILE)[HITS_TREE].arrays(hit_cols, library="ak")
 
     has_particle = ak.to_numpy(ak.num(h["particles_particle"]) > 0)
     hits_all = pd.DataFrame(
         {
             "event_nr": ak.to_numpy(h["event_nr"]),
+            "measurement_id": ak.to_numpy(h["measurement_id"]).astype(np.int64),
             "volume_id": ak.to_numpy(h["volume_id"]),
             "x": ak.to_numpy(h["true_x"]),
             "y": ak.to_numpy(h["true_y"]),

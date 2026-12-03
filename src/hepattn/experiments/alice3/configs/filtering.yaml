@@ -12,7 +12,6 @@ data:   # rn they re the exact same, need to split them
   num_val: -1
 
   hit_volume_ids: null                    # CHANGED
-  hit_coord_scale: 0.001
   hit_coord_scale: 0.001                  # x and y reach about ±925 and z about ±3400, so they’re in mm, so scaled w this they become m to be o(1)
 
   particle_min_pt: 0.3                    # CHANGED: idk decide later what to put maybe change data.py to have a max value also
@@ -47,10 +46,10 @@ trainer:
   enable_progress_bar: True
 
   logger:                                 # CHANGED: to the csv idk what commet is
-    class_path: lightning.pytorch.loggers.CSVLogger
+    class_path: hepattn.utils.loggers.MyCometLogger
     init_args:
-      save_dir: logs
-      name: alice3_filtering
+      project: alice3-filtering
+      online: false
 
   callbacks:
     - class_path: hepattn.callbacks.Compile
@@ -109,9 +108,9 @@ model:
         init_args:
           num_layers: 8
           dim: *dim
-          attn_type: flash
-          window_size: 1024
-          window_wrap: true
+          attn_type: torch
+          # window_size: 1024
+          window_wrap: false
           hybrid_norm: true
           norm: RMSNorm
 
